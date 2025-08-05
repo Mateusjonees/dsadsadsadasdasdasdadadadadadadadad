@@ -1,48 +1,18 @@
 // Database module for neuropsychology system
-import { supabase, initializeSupabase } from './supabaseClient.js';
+import { createClient } from '@supabase/supabase-js';
 
-// Função para inicializar os usuários
-async function initializeUsers() {
-    const users = [
-        {
-            username: 'raquel',
-            password: 'admin123',
-            name: 'Coordenadora Raquel (Floresta)',
-            role: 'coordinator_floresta',
-            email: 'raquel@exemplo.com'
-        },
-        {
-            username: 'tatiana_admin',
-            password: 'admin123',
-            name: 'Tatiane',
-            role: 'coordinator_madre',
-            email: 'tatiane.admin@exemplo.com'
-        },
-        {
-            username: 'tatiana_neuro',
-            password: 'admin123',
-            name: 'Coordenadora Tatiana (Floresta)',
-            role: 'coordinator_floresta',
-            email: 'tatiana.neuro@exemplo.com'
-        },
-        {
-            username: 'musica',
-            password: 'teste123',
-            name: 'Maria Melodia',
-            role: 'musictherapist',
-            address: 'Rua da Harmonia, 123',
-            academicInfo: {
-                institution: 'Conservatório Musical',
-                graduationPeriod: 'Pós-graduação',
-                education: 'Musicoterapia',
-                discipline: 'Musicoterapia Clínica'
-            },
-            phone: '(31) 98877-6655',
-            email: 'maria.melodia@example.com',
-            cpf: '111.222.333-44'
-        }
-    ];
+// Inicialização do cliente Supabase
+const supabaseUrl = process.env.VITE_SUPABASE_URL;
+const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
 
+if (!supabaseUrl || !supabaseKey) {
+    throw new Error('Supabase URL and Anon Key são necessários. Configure as variáveis de ambiente VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.');
+}
+
+export const supabase = createClient(supabaseUrl, supabaseKey);
+
+// Função para inicializar o banco de dados
+async function initializeDatabase() {
     try {
         // Verificar se já existem usuários
         const { count } = await supabase
@@ -139,9 +109,9 @@ async function initDatabase() {
 // Iniciar o banco de dados
 initDatabase();
 
-// Database operations
+// Definição da interface do banco de dados
 export const db = {
-    // Dados em memória
+    // Estado em memória
     users: [],
     clients: [],
     schedules: [],
@@ -188,9 +158,11 @@ export const db = {
             .eq('username', username)
             .single();
         return error ? null : data;
-    },
-    users: []
+    }
 };
+
+// Lista de usuários padrão
+const defaultUsers = [
         { id: 19, username: 'tatiana_admin', password: 'admin123', name: 'Tatiane', role: 'coordinator_madre' },
         { id: 4, username: 'tatiana_neuro', password: 'admin123', name: 'Coordenadora Tatiana (Floresta)', role: 'coordinator_floresta' },
         // Music Therapist
@@ -221,13 +193,70 @@ export const db = {
         { id: 30, username: 'renata_fono', password: 'renatafono123', name: 'Renata', role: 'speech_therapist' },
         { id: 31, username: 'daniella', password: 'daniella123', name: 'Daniella', role: 'speech_therapist' },
         { id: 32, username: 'jeferson', password: 'jeferson123', name: 'Jeferson', role: 'physiotherapist' }
-    ],
-    anamnesisTypes: [
-        ...Array.from({length: 40}, (_, i) => ({ id: `anamnese-${i+1}`, name: `Sessão ${i+1}` }))
-    ],
+];
+
+// Define os tipos de anamnese
+const anamnesisTypes = Array.from(
+    {length: 40}, 
+    (_, i) => ({ id: `anamnese-${i+1}`, name: `Sessão ${i+1}` })
+);
+
+// Definição do banco de dados em memória
+export const db = {
+    users: [],
+    clients: [],
+    schedules: [],
+    dailyNotes: [],
+    generalDocuments: [],
+    notifications: [],
+    roles: [],
     stockItems: [],
     stockMovements: [],
-    // IDs são gerenciados automaticamente pelo Supabase
+
+    // Funções de acesso ao banco
+    async getUsers() {
+        const { data, error } = await supabase.from('users').select('*');
+        return error ? [] : data;
+    },
+
+    async getUserByUsername(username) {
+        const { data, error } = await supabase
+            .from('users')
+            .select('*')
+            .eq('username', username)
+            .single();
+        return error ? null : data;
+    },
+
+    async getClients() {
+        const { data, error } = await supabase.from('clients').select('*');
+        return error ? [] : data;
+    },
+
+    async getSchedules() {
+        const { data, error } = await supabase.from('schedules').select('*');
+        return error ? [] : data;
+    },
+
+    async getDailyNotes() {
+        const { data, error } = await supabase.from('daily_notes').select('*');
+        return error ? [] : data;
+    },
+
+    async getGeneralDocuments() {
+        const { data, error } = await supabase.from('general_documents').select('*');
+        return error ? [] : data;
+    },
+
+    async getNotifications() {
+        const { data, error } = await supabase.from('notifications').select('*');
+        return error ? [] : data;
+    },
+
+    async getRoles() {
+        const { data, error } = await supabase.from('roles').select('*');
+        return error ? [] : data;
+    }
 };
 
 export async function saveDb() {
