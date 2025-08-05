@@ -1,0 +1,17 @@
+{
+  "name": "fundacao-dom-bosco",
+  "version": "1.0.0",
+  "description": "Sistema de gestão da Fundação Dom Bosco",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.33.1"
+  },
+  "devDependencies": {
+    "vite": "^4.4.9"
+  }
+}
